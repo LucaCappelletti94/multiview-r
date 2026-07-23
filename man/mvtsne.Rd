@@ -23,7 +23,8 @@ mvtsne(X, k = 2, initial_dims = 30, perplexity = 30, max_iter = 1000,
 \item{epoch_callback}{A callback function to be called after each epoch (which is a number of iterations controlled
 parameter \code{epoch}, see next).}
 
-\item{whiten}{A boolean value indicating if the data matrices should be whitened.}
+\item{whiten}{A boolean value indicating whether feature matrices are pre-reduced to \code{initial_dims}
+components with PCA before computing affinities.}
 
 \item{epoch}{The number of iterations between update messages.}
 }
@@ -32,10 +33,11 @@ A list with two elements: \code{embedding} with the k-dimensional embedding of t
         \code{weights} with the weights associated to each input data view.
 }
 \description{
-Given a list of of input views and other parameters, \code{mvtsne} computes a neighbouring probability matrix
-for each input view, then finds the optimal set of weights to combine these matrices using a log-linear pool,
-and applies the pooled probability matrix as input to the standard tSNE procedure, where the probability matrix
-of the output space is adjusted to the pooled probability matrix using Kullback-Liebler divergence.
+Given a list of input views and other parameters, \code{mvtsne} computes a neighbouring probability matrix
+for each input view, combines them into a single consensus matrix with a weighted log-linear opinion pool
+(views far from the consensus are down-weighted), and applies the pooled probability matrix as input to the
+standard tSNE procedure, where the probability matrix of the output space is fit to the pooled probability
+matrix using Kullback-Liebler divergence.
 }
 \note{
 All input views must have the same number of samples (rows).

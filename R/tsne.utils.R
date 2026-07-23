@@ -16,16 +16,13 @@ function(D, beta){
 }
 
 .x2p <-
-function(X,perplexity = 15,tol = 1e-5){
-	if (class(X) == 'dist') {
-		D = X
-		n = attr(D,'Size')
-	} else{
-		D = dist(X)
-		n = attr(D,'Size')
+function(X, perplexity = 15, tol = 1e-5, is.distance = FALSE){
+	if (is.distance || inherits(X, "dist")) {
+		D = as.matrix(X)^2
+	} else {
+		D = as.matrix(dist(X))^2
 	}
-
-	D = as.matrix(D)
+	n = nrow(D)
 	P = matrix(0, n, n )
 	beta = rep(1, n)
 	logU = log(perplexity)
@@ -60,35 +57,18 @@ function(X,perplexity = 15,tol = 1e-5){
 			P[i,-i]  = thisP
 	}
 
-	r = {}
-	r$P = P
-	r$beta = beta
-	sigma = sqrt(1/beta)
-
-	#message('sigma summary: ', paste(names(summary(sigma)),':',summary(sigma),'|',collapse=''))
-
-	r
+	list(P = P, beta = beta)
 }
 
-.whiten <-
-function(X, row.norm=FALSE, verbose=FALSE, n.comp=ncol(X))
+# Mean-centered PCA onto the first n.comp components. Unlike whitening it keeps
+# the component variances the affinity kernel needs.
+.pca <-
+function(X, n.comp = ncol(X))
 {
-	n.comp; # forces an eval/save of n.comp
-	if (verbose) message("Centering")
-   n = nrow(X)
-	p = ncol(X)
-	X <- scale(X, scale = FALSE)
-   X <- if (row.norm)
-       t(scale(X, scale = row.norm))
-   else t(X)
-
-   if (verbose) message("Whitening")
-   V <- X %*% t(X)/n
-   s <- La.svd(V)
-   D <- diag(c(1/sqrt(s$d)))
-   K <- D %*% t(s$u)
-   K <- matrix(K[1:n.comp, ], n.comp, p)
-   X = t(K %*% X)
-	X
+	X <- as.matrix(X)
+	n.comp <- min(n.comp, ncol(X))
+	X <- scale(X, center = TRUE, scale = FALSE)
+	s <- svd(X, nu = 0, nv = n.comp)
+	X %*% s$v
 }
 
